@@ -7,13 +7,13 @@ Este proyecto levanta un clúster de 3 máquinas virtuales (1 master + 2 workers
 - Crea 3 VMs con Ubuntu 24.04 (`bento/ubuntu-24.04`), conectadas en una red privada.
 - `node1` actúa como **master**: instala y configura un servidor NFS que exporta `/home`.
 - `node2` y `node3` actúan como **workers**: instalan el cliente NFS y montan el `/home` del master, quedando así con el mismo directorio compartido.
-- Toda la configuración (paquetes, exportación NFS, montaje, `/etc/hosts`) se aplica automáticamente vía Ansible al hacer `vagrant up` o `vagrant provision` — no requiere pasos manuales.
+- Toda la configuración (paquetes, exportación NFS, montaje, `/etc/hosts`) se aplica automáticamente vía Ansible al hacer `vagrant up` o `vagrant provision` .
 
 ## Arquitectura
 
 | Nodo  | Rol    | IP privada       | Recursos          |
 |-------|--------|------------------|--------------------|
-| node1 | master | 192.168.56.10    | 2 CPU / 2048 MB    |
+| node1 | master | 192.168.56.10    | 2 CPU / 1536 MB    |
 | node2 | worker | 192.168.56.11    | 1 CPU / 1536 MB    |
 | node3 | worker | 192.168.56.12    | 1 CPU / 1536 MB    |
 
@@ -23,7 +23,7 @@ El master exporta `/home` por NFS a toda la subred `192.168.56.0/24`. Los worker
 
 ```
 .
-├── Vagrantfile              # Define las 3 VMs y dispara el provisioning con Ansible
+├── Vagrantfile              # Define las 3 VMs y empieza el provisioning con Ansible
 ├── playbooks/
 │   ├── site.yml             # Playbook orquestador (importa master.yml y worker.yml)
 │   ├── master.yml           # Instala y configura el servidor NFS en node1
