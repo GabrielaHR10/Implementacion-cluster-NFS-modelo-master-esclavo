@@ -48,18 +48,12 @@ VBoxManage --version
 ansible --version
 ```
 
-> **Nota (Apple Silicon / ARM):** el box usado (`bento/ubuntu-24.04`) tiene soporte para arquitecturas ARM, por lo que este proyecto funciona tanto en Mac Intel como Apple Silicon (M1/M2/M3).
+> **Nota (Apple Silicon / ARM):** el box usado (`bento/ubuntu-24.04`) tiene soporte para arquitecturas ARM, por lo que este proyecto funciona tanto en Mac Intel como Apple Silicon (M1/M2/M3), sin embargo, lo ideal sería que busques en la página de Vagrant la vagrant box mejor adaptada a tu arquitectura :) .
 
 ## Cómo correrlo (después de clonar el repo)
 
-**1. Clona el repositorio y entra a la carpeta:**
 
-```bash
-git clone <URL-de-este-repositorio>
-cd <nombre-de-la-carpeta>
-```
-
-**2. Levanta las 3 VMs:**
+**1. Levanta las 3 VMs:**
 
 ```bash
 vagrant up
@@ -72,13 +66,8 @@ Esto va a:
 
 Este proceso puede tardar varios minutos la primera vez (descarga del box + instalación de paquetes NFS).
 
-**3. Verifica que todo quedó bien:**
+**2. Verifica que todo quedó bien:**
 
-```bash
-vagrant status
-```
-
-Las 3 VMs deben aparecer como `running`.
 
 ## Verificación manual del /home compartido
 
@@ -112,30 +101,4 @@ Si ves el contenido del archivo, el `/home` compartido por NFS está funcionando
 | `vagrant destroy -f` | Elimina todas las VMs por completo |
 | `vagrant status` | Muestra el estado actual de cada VM |
 
-## Solución de problemas
 
-**El playbook no encuentra `site.yml`:**
-Verifica que la ruta en el `Vagrantfile` (`ansible.playbook = "playbooks/site.yml"`) coincida exactamente con el nombre real del archivo en `playbooks/`.
-
-**El montaje NFS no aparece en los workers:**
-```bash
-vagrant ssh node1
-sudo systemctl status nfs-kernel-server
-sudo exportfs -v
-```
-Si el servicio no está activo, corre `vagrant provision` de nuevo. Desde un worker puedes probar la conexión NFS manualmente con:
-```bash
-showmount -e 192.168.56.10
-```
-
-**Una VM se queda en estado `paused`:**
-Suele deberse a falta de RAM disponible en el host al correr las 3 VMs simultáneamente. Reanuda con:
-```bash
-vagrant resume <nombre-de-la-vm>
-```
-Si el problema persiste, reduce la memoria asignada a cada VM en el `Vagrantfile` (parámetro `memory` en el hash `NODES`).
-
-## Notas técnicas
-
-- El módulo `mount` de Ansible en `worker.yml` no solo monta `/home` al momento del provisioning, sino que también persiste la configuración en `/etc/fstab`, por lo que el montaje sobrevive a reinicios (`vagrant reload`).
-- La tarea `wait_for` en `worker.yml` espera activamente a que el puerto NFS (2049) del master esté disponible antes de intentar montar, evitando errores de conexión por condiciones de carrera durante el arranque simultáneo de las VMs.
