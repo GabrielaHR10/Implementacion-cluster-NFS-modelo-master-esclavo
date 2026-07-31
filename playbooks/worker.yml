@@ -1,0 +1,24 @@
+---
+- name: Configurar nodos worker (clientes NFS)
+  hosts: workers
+  become: yes
+  tasks:
+    - name: Instalar cliente NFS
+      apt:
+        name: nfs-common
+        state: present
+        update_cache: yes
+
+    - name: Esperar a que el master esté disponible
+      wait_for: #Puede que al instalar y arrancar el servicio NFS en el master toma unos segundos.
+        host: 192.168.56.10
+        port: 2049
+        timeout: 60
+
+    - name: Montar /home desde el master
+      mount: #Este módulo es el equivalente a conectar un disco duro externo o una memoria USB, pero a través de la red.
+        path: /home
+        src: "192.168.56.10:/home"
+        fstype: nfs # Tipo de sistema de archivos. Le avisa al sistema operativo del worker que no es un disco físico local, sino un protocolo de red (NFS).
+        opts: defaults
+        state: mounted #Configura el archivo /etc/fstab del worker para que el almacenamiento se conecte de inmediato y además se vuelva a conectar automáticamente si el worker se reinicia.

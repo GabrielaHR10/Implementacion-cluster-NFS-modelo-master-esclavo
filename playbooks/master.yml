@@ -1,0 +1,30 @@
+---
+- name: Configurar nodo master (servidor NFS)
+  hosts: master
+  become: yes
+  tasks:
+    - name: Instalar servidor NFS
+      apt: #Llama al gestor de paquetes de Ubuntu/Debian (el equivalente a usar apt-get en la terminal).
+        name: nfs-kernel-server
+        state: present #Le dice a Ansible: "Asegúrate de que este programa esté instalado".
+        update_cache: yes #Equivale a ejecutar un apt update antes de instalar, obligando al sistema a buscar las versiones más recientes en internet
+
+    - name: Exportar /home
+      lineinfile: #busca o inserta una sola línea de texto específica dentro de un archivo.
+        path: /etc/exports
+        line: "/home 192.168.56.0/24(rw,sync,no_subtree_check,no_root_squash)"
+        # Opciones de exportación NFS:
+        # rw: Permite leer y escribir archivos.
+        # sync: Confirma la escritura solo cuando los datos se guardan físicamente en el disco (más seguro).
+        # no_subtree_check: Desactiva la validación de subcarpetas para mejorar la velocidad y estabilidad.
+        # no_root_squash: Permite que el usuario 'root' de los otros nodos mantenga permisos de administrador aquí.
+        create: yes #Una medida de seguridad por si el archivo /etc/exports no existiera de antemano; le ordena a Ansible que lo cree desde cero si es necesario.
+
+    - name: Aplicar exportfs
+      command: exportfs -ra
+
+    - name: Habilitar y arrancar NFS
+      systemd:
+        name: nfs-kernel-server
+        state: restarted
+        enabled: yes

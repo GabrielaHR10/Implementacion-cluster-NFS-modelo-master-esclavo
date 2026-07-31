@@ -1,0 +1,17 @@
+---
+- name: Configurar /etc/hosts en todos los nodos
+  hosts: all # en todos los grupos de nodos se ejecuta esto
+  become: yes # ejecuta como superusuario o admin, es como lo equivalente a sudo
+  tasks:
+    - name: Agregar entradas de hosts
+      blockinfile:
+      #nombre del módulo de Ansible que vas a usar. Sirve específicamente para insertar, 
+      #actualizar o borrar un bloque de varias líneas
+        path: /etc/hosts
+        block: | # Le dice a YAML: "Atención, todo lo que viene abajo y esté indentado (con espacios a la derecha) debe considerarse como un texto largo de múltiples líneas,
+          192.168.56.10 node1
+          192.168.56.11 node2
+          192.168.56.12 node3
+
+- import_playbook: master.yml
+- import_playbook: worker.yml
